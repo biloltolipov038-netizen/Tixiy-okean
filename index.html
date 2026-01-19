@@ -1,0 +1,470 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Интерактивная презентация о Тихом океане: история, география, экология и многое другое.">
+    <title>Тихий Океан: Расширенная версия</title>
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --deep-blue: #001f3f;
+            --ocean-blue: #004e92;
+            --aqua: #00d2ff;
+            --white: #ffffff;
+            --sand: #ffd700;
+            --coral: #ff7e5f;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background-color: var(--deep-blue);
+            color: var(--white);
+        }
+
+        /* Контейнер презентации */
+        .presentation-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Слайды */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.6s ease-in-out, visibility 0.6s;
+            background: linear-gradient(180deg, var(--deep-blue) 0%, var(--ocean-blue) 100%);
+            padding: 40px 40px 120px 40px;
+            box-sizing: border-box;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 1;
+        }
+
+        /* Контент внутри слайда */
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: all 0.5s ease 0.3s;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            color: var(--aqua);
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Контейнер для текста */
+        .content-wrapper {
+            max-width: 900px;
+            width: 90%;
+        }
+
+        p, li {
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            line-height: 1.5;
+            margin: 10px auto;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            display: inline-block;
+        }
+
+        li {
+            margin-bottom: 12px;
+            transform: translateX(-20px);
+            opacity: 0;
+            transition: all 0.5s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        li::before {
+            content: "🔹";
+            margin-right: 10px;
+            font-size: 1rem;
+        }
+
+        /* Анимация появления с stagger-эффектом */
+        .slide.active h1 {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .slide.active li:nth-child(1) { transition-delay: 0.5s; }
+        .slide.active li:nth-child(2) { transition-delay: 0.7s; }
+        .slide.active li:nth-child(3) { transition-delay: 0.9s; }
+        .slide.active li:nth-child(4) { transition-delay: 1.1s; }
+        .slide.active li {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        /* Иконки */
+        .icon {
+            font-size: clamp(4rem, 8vw, 5rem);
+            margin-bottom: 10px;
+            animation: float 4s ease-in-out infinite;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.3));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        /* Элементы управления */
+        .controls {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(0, 31, 63, 0.8);
+            padding: 10px 20px;
+            border-radius: 40px;
+            backdrop-filter: blur(5px);
+        }
+
+        button {
+            background: transparent;
+            border: 2px solid var(--aqua);
+            color: var(--aqua);
+            padding: 10px 25px;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: var(--aqua);
+            color: var(--deep-blue);
+            box-shadow: 0 0 15px var(--aqua);
+        }
+
+        button:disabled {
+            border-color: #555;
+            color: #555;
+            cursor: not-allowed;
+            box-shadow: none;
+            opacity: 0.5;
+        }
+
+        /* Прогресс-бар */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 6px;
+            background: var(--coral);
+            width: 0;
+            z-index: 101;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--coral);
+        }
+
+        /* Декоративные пузырьки */
+        .bg-bubbles {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            animation: rise linear infinite;
+        }
+
+        @keyframes rise {
+            to { transform: translateY(-120vh); }
+        }
+
+        /* Выделение текста */
+        strong {
+            color: var(--sand);
+        }
+
+        em {
+            color: var(--coral);
+            font-style: normal;
+            font-weight: bold;
+        }
+
+        /* Доступность */
+        button:focus {
+            outline: 2px solid var(--coral);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                bottom: 20px;
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%);
+                padding: 8px 15px;
+            }
+
+            .slide {
+                padding: 20px 20px 100px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation-container">
+
+    <div class="bg-bubbles" id="bubbles"></div>
+
+    <section class="slide active" aria-label="Титульный слайд">
+        <div class="content-wrapper">
+            <div class="icon">🌊</div>
+            <h1>Тихий Океан</h1>
+            <p>Величайший водный объект на планете Земля</p>
+            <p style="margin-top: 40px; font-size: 1rem; color: var(--aqua); opacity: 0.8;">
+                Навигация: кнопки внизу или стрелки на клавиатуре
+            </p>
+        </div>
+    </section>
+
+    <section class="slide" aria-label="Почему 'Тихий'?">
+        <div class="content-wrapper">
+            <div class="icon">📜</div>
+            <h2>Почему "Тихий"?</h2>
+            <p>Название дал португальский мореплаватель <strong>Фернан Магеллан</strong>.</p>
+            <ul>
+                <li>В 1520 году Магеллан пересекал океан от Огненной Земли до Филиппин.</li>
+                <li>За 3 месяца и 20 дней путешествия экспедиция не встретила ни одной бури.</li>
+                <li>Магеллан назвал океан <em>"Mar Pacifico"</em> (Мирное море).</li>
+                <li>На самом деле -- это самый бурный и непредсказуемый океан.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="slide" aria-label="Невероятные Масштабы">
+        <div class="content-wrapper">
+            <div class="icon">🗺️</div>
+            <h2>Невероятные Масштабы</h2>
+            <ul>
+                <li><strong>Площадь:</strong> 178,6 млн км². Это больше, чем вся суша планеты вместе взятая.</li>
+                <li><strong>Ширина:</strong> Простирается на 19 800 км с востока на запад.</li>
+                <li><strong>Граничит:</strong> Омывает Евразию, Австралию, Северную и Южную Америку, Антарктиду.</li>
+                <li>Занимает <strong>почти половину (46%)</strong> поверхности Мирового океана.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="slide" aria-label="Царство Глубины">
+        <div class="content-wrapper">
+            <div class="icon">⚓</div>
+            <h2>Царство Глубины</h2>
+            <p>Здесь находятся самые глубокие точки планеты.</p>
+            <ul>
+                <li>Средняя глубина: <strong>3 984 метра</strong>.</li>
+                <li>Самая глубокая точка: <em>Марианская впадина</em> (Бездна Челленджера).</li>
+                <li>Глубина составляет <strong>10 994 метра</strong>.</li>
+                <li>Давление на дне в 1070 раз больше атмосферного.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="slide" aria-label="Огненное Кольцо">
+        <div class="content-wrapper">
+            <div class="icon">🌋</div>
+            <h2>Огненное Кольцо</h2>
+            <p>Тихий океан окружен зоной вулканов и тектонических разломов.</p>
+            <ul>
+                <li>Здесь находится <strong>328 действующих вулканов</strong> (75% от всех на Земле).</li>
+                <li>Тут происходит <strong>90% всех землетрясений</strong> планеты.</li>
+                <li>Именно здесь чаще всего зарождаются разрушительные цунами.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="slide" aria-label="Острова Океании">
+        <div class="content-wrapper">
+            <div class="icon">🏝️</div>
+            <h2>Острова Океании</h2>
+            <p>В Тихом океане находится более <strong>25 000 островов</strong>.</p>
+            <ul>
+                <li><strong>Меланезия:</strong> "Черные острова" (Новая Гвинея, Фиджи).</li>
+                <li><strong>Микронезия:</strong> "Маленькие острова" (Маршалловы о-ва, Марианские о-ва).</li>
+                <li><strong>Полинезия:</strong> "Много островов" (Гавайи, Новая Зеландия, остров Пасхи).</li>
+                <li>Самый большой остров в мире -- <em>Новая Гвинея</em> -- тоже здесь.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="slide" aria-label="Климат и Эль-Ниньо">
+        <div class="content-wrapper">
+            <div class="icon">🌪️</div>
+            <h2>Климат и Эль-Ниньо</h2>
+            <p>Океан формирует погоду всей планеты.</p>
+            <ul>
+                <li><strong>Эль-Ниньо:</strong> Феномен, когда теплая вода смещается на восток, вызывая засухи в Азии и наводнения в Америке.</li>
+                <li>Здесь рождаются самые мощные тропические циклоны (тайфуны).</li>
+                <li>Течения: теплое Куросио и холодное Перуанское течение.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="slide" aria-label="Человек и Океан">
+        <div class="content-wrapper">
+            <div class="icon">🚢</div>
+            <h2>Человек и Океан</h2>
+            <ul>
+                <li>🐟 <strong>Рыболовство:</strong> 60% мирового улова рыбы добывается здесь.</li>
+                <li>🛢️ <strong>Ресурсы:</strong> Добыча нефти, газа и редких металлов со дна.</li>
+                <li>🚚 <strong>Транспорт:</strong> Важнейшие торговые пути между Азией и Америкой.</li>
+                <li>⚠️ <strong>Проблема:</strong> "Большое тихоокеанское мусорное пятно" -- остров из пластика площадью 1,6 млн км².</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="slide" aria-label="Заключительный слайд">
+        <div class="content-wrapper">
+            <div class="icon">💙</div>
+            <h1>Спасибо за внимание!</h1>
+            <p>Тихий океан -- это сердце нашей голубой планеты.</p>
+            <p><em>Вопросы?</em></p>
+            <br>
+            <button onclick="location.reload()" style="font-size: 1rem;">🔄 Начать заново</button>
+        </div>
+    </section>
+
+    <div class="controls">
+        <button id="prevBtn" title="Предыдущий слайд" aria-label="Предыдущий слайд">❮ Назад</button>
+        <span id="slideCounter" style="display:flex; align-items:center; color:var(--aqua); font-weight:bold;">1 / 9</span>
+        <button id="nextBtn" title="Следующий слайд" aria-label="Следующий слайд">Далее ❯</button>
+    </div>
+
+    <div class="progress-bar" id="progress"></div>
+
+</div>
+
+<script>
+    /* --- JAVASCRIPT LOGIC --- */
+
+    const slides = document.querySelectorAll('.slide');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const progressBar = document.getElementById('progress');
+    const slideCounter = document.getElementById('slideCounter');
+    const bubblesContainer = document.getElementById('bubbles');
+
+    let currentSlide = 0;
+    const totalSlides = slides.length;
+
+    // Генерация пузырьков динамически для большей случайности
+    function createBubbles(count = 10) {
+        for (let i = 0; i < count; i++) {
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            const size = Math.random() * 60 + 20; // 20-80px
+            bubble.style.width = `${size}px`;
+            bubble.style.height = `${size}px`;
+            bubble.style.left = `${Math.random() * 100}%`;
+            bubble.style.animationDuration = `${Math.random() * 5 + 5}s`; // 5-10s
+            bubble.style.animationDelay = `${Math.random() * 5}s`;
+            bubble.style.transform = `translateX(${Math.random() * 200 - 100}px)`;
+            bubblesContainer.appendChild(bubble);
+        }
+    }
+
+    function updateSlide() {
+        slides.forEach((slide, index) => {
+            slide.classList.toggle('active', index === currentSlide);
+            slide.setAttribute('aria-hidden', index !== currentSlide);
+        });
+
+        const progressPercent = ((currentSlide + 1) / totalSlides) * 100;
+        progressBar.style.width = `${progressPercent}%`;
+
+        slideCounter.innerText = `${currentSlide + 1} / ${totalSlides}`;
+
+        prevBtn.disabled = currentSlide === 0;
+        nextBtn.disabled = currentSlide === totalSlides - 1;
+        nextBtn.innerText = currentSlide === totalSlides - 1 ? 'Конец' : 'Далее ❯';
+    }
+
+    function nextSlide() {
+        if (currentSlide < totalSlides - 1) {
+            currentSlide++;
+            updateSlide();
+        }
+    }
+
+    function prevSlide() {
+        if (currentSlide > 0) {
+            currentSlide--;
+            updateSlide();
+        }
+    }
+
+    // События
+    nextBtn.addEventListener('click', nextSlide);
+    prevBtn.addEventListener('click', prevSlide);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+            nextSlide();
+        } else if (e.key === 'ArrowLeft') {
+            prevSlide();
+        }
+    });
+
+    // Поддержка свайпа для мобильных
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+    });
+
+    document.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        if (touchEndX < touchStartX - 50) nextSlide();
+        if (touchEndX > touchStartX + 50) prevSlide();
+    });
+
+    // Инициализация
+    createBubbles(15); // Больше пузырьков для лучшего эффекта
+    updateSlide();
+
+</script>
+
+</body>
+</html>
